@@ -1,50 +1,182 @@
 import java.util.*;
+
 public class Graph {
-    private HashMap<Integer, ArrayList<Integer>> adjList;
+
+    private HashMap<Integer, ArrayList<Edge>> adjList;
+
     public Graph() {
         adjList = new HashMap<>();
     }
+
     public void addVertex(Vertex v) {
         adjList.put(v.getId(), new ArrayList<>());
     }
-    public void addEdge(int from, int to) {
-        adjList.get(from).add(to);
-        adjList.get(to).add(from);
+
+    public void addEdge(int from, int to, int weight) {
+
+        Vertex source = new Vertex(from);
+        Vertex destination = new Vertex(to);
+
+        adjList.get(from).add(
+                new Edge(source, destination, weight)
+        );
+
+        adjList.get(to).add(
+                new Edge(destination, source, weight)
+        );
     }
+
     public void printGraph() {
+
         for (int i : adjList.keySet()) {
-            System.out.println(i + " -> " + adjList.get(i));
+
+            System.out.print(i + " -> ");
+
+            for (Edge edge : adjList.get(i)) {
+
+                System.out.print(
+                        edge.getDestination().getId()
+                                + "("
+                                + edge.getWeight()
+                                + ") "
+                );
+            }
+
+            System.out.println();
         }
     }
+
     public void bfs(int start) {
+
         boolean[] visited = new boolean[1000];
+
         Queue<Integer> queue = new LinkedList<>();
+
         visited[start] = true;
+
         queue.add(start);
+
         while (!queue.isEmpty()) {
+
             int current = queue.poll();
+
             System.out.print(current + " ");
-            for (int neighbor : adjList.get(current)) {
+
+            for (Edge edge : adjList.get(current)) {
+
+                int neighbor =
+                        edge.getDestination().getId();
+
                 if (!visited[neighbor]) {
+
                     visited[neighbor] = true;
+
                     queue.add(neighbor);
                 }
             }
         }
+
         System.out.println();
     }
+
     public void dfs(int start) {
+
         boolean[] visited = new boolean[1000];
+
         dfsHelper(start, visited);
+
         System.out.println();
     }
-    public void dfsHelper(int current, boolean[] visited) {
+
+    public void dfsHelper(int current,
+                          boolean[] visited) {
+
         visited[current] = true;
+
         System.out.print(current + " ");
-        for (int neighbor : adjList.get(current)) {
+
+        for (Edge edge : adjList.get(current)) {
+
+            int neighbor =
+                    edge.getDestination().getId();
+
             if (!visited[neighbor]) {
+
                 dfsHelper(neighbor, visited);
             }
+        }
+    }
+
+    public void dijkstra(int start) {
+
+        int size = adjList.size();
+
+        int[] distance = new int[size];
+
+        boolean[] visited = new boolean[size];
+
+        Arrays.fill(distance,
+                Integer.MAX_VALUE);
+
+        distance[start] = 0;
+
+        for (int i = 0; i < size; i++) {
+
+            int current = -1;
+
+            int minDistance =
+                    Integer.MAX_VALUE;
+
+            for (int j = 0; j < size; j++) {
+
+                if (!visited[j]
+                        && distance[j] < minDistance) {
+
+                    minDistance = distance[j];
+
+                    current = j;
+                }
+            }
+
+            if (current == -1) {
+                break;
+            }
+
+            visited[current] = true;
+
+            for (Edge edge : adjList.get(current)) {
+
+                int neighbor =
+                        edge.getDestination().getId();
+
+                int weight =
+                        edge.getWeight();
+
+                if (!visited[neighbor]
+                        &&
+                        distance[current] + weight
+                                < distance[neighbor]) {
+
+                    distance[neighbor] =
+                            distance[current] + weight;
+                }
+            }
+        }
+
+        System.out.println(
+                "Shortest distances from vertex "
+                        + start
+        );
+
+        for (int i = 0; i < size; i++) {
+
+            System.out.println(
+                    start
+                            + " -> "
+                            + i
+                            + " = "
+                            + distance[i]
+            );
         }
     }
 }
