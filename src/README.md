@@ -265,13 +265,13 @@ Disadvantages:
 # Screenshots
 
 
-![1](docs/screenshots/screen1.png)
+![1](../docs/screenshots/screen1.png)
 
 
-![2](docs/screenshots/screen2.png)
+![2](../docs/screenshots/screen2.png)
 
 
-![3](docs/screenshots/screen3.png)
+![3](../docs/screenshots/screen3.png)
 ---
 
 # Reflection
